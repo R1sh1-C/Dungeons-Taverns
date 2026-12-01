@@ -9,11 +9,11 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - 'wall '
   - Water
   - UI
-  - 
-  - 
+  - Player
+  - enemy
   - 
   - 
   - 
@@ -57,7 +57,10 @@ TagManager:
   - name: mushrooms
     uniqueID: 1203954895
     locked: 0
-  - name: player/enmies
+  - name: enemy
+    uniqueID: 3327054035
+    locked: 0
+  - name: player
     uniqueID: 3408430969
     locked: 0
   - name: foreground

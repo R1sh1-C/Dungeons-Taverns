@@ -104,11 +104,15 @@ public class MushkinAI : EnemyAI
         float facingDirection = direction.x >= 0f ? 1f : -1f;
 
         mushkinAnimator.PlayAttack(facingDirection);
+        Debug.Log("Attack direction: " + facingDirection);
     }
 
     // Called by an Animation Event when the leap begins.
+
     public void BeginLeap()
     {
+        Debug.Log("Mushkin BeginLeap event fired!");
+
         if (currentState != MushkinState.Attacking || leapStarted)
             return;
 
@@ -121,14 +125,15 @@ public class MushkinAI : EnemyAI
         );
     }
 
-    // Called by an Animation Event at the end of the attack.
+    // Called by an Animation Event when the attack finishes.
     public void FinishAttack()
     {
+        Debug.Log("Mushkin FinishAttack event fired!");
+
         if (currentState != MushkinState.Attacking)
             return;
 
         currentState = MushkinState.Recovering;
-
         recoveryTimer = Time.time + recoveryTime;
 
         movement.SetMovement(Vector2.zero);
