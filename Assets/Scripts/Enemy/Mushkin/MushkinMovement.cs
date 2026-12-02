@@ -18,6 +18,7 @@ public class MushkinMovement : CharacterMovement
         bodyCollider = GetComponent<Collider2D>();
     }
 
+    // Normal walking.
     public void Move(Vector2 direction)
     {
         enemy.Rb.MovePosition(
@@ -26,14 +27,24 @@ public class MushkinMovement : CharacterMovement
         );
     }
 
+    // Begin the committed leap.
     public void StartLeap(Vector2 direction, float distance, float duration)
     {
-        if (leapCoroutine != null)
-            StopCoroutine(leapCoroutine);
+        StopLeap();
 
         leapCoroutine = StartCoroutine(
             LeapRoutine(direction, distance, duration)
         );
+    }
+
+    // Explicitly stop the leap.
+    public void StopLeap()
+    {
+        if (leapCoroutine != null)
+        {
+            StopCoroutine(leapCoroutine);
+            leapCoroutine = null;
+        }
     }
 
     private IEnumerator LeapRoutine(
@@ -87,7 +98,6 @@ public class MushkinMovement : CharacterMovement
 
             remainingDistance -= allowedDistance;
 
-            // Stop the leap if a wall is encountered.
             if (hitCount > 0)
                 break;
         }

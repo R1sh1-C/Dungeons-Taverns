@@ -5,8 +5,7 @@ public class MushkinAI : EnemyAI
 {
     private enum MushkinState
     {
-        Idle,
-        Approaching,
+        Chasing,
         Attacking,
         Recovering
     }
@@ -23,7 +22,7 @@ public class MushkinAI : EnemyAI
     private MushkinMovement movement;
     private MushkinAnimator mushkinAnimator;
 
-    private MushkinState currentState = MushkinState.Idle;
+    private MushkinState currentState = MushkinState.Chasing;
 
     private Vector2 attackDirection;
     private float recoveryTimer;
@@ -40,54 +39,53 @@ public class MushkinAI : EnemyAI
     private void FixedUpdate()
     {
         if (player == null)
-            return;
-
-        // Finish recovery before considering another attack.
-        if (currentState == MushkinState.Recovering)
         {
             movement.SetMovement(Vector2.zero);
-
-            if (Time.time >= recoveryTimer)
-            {
-                currentState = MushkinState.Idle;
-            }
-
             return;
         }
 
-        // Never interrupt an attack.
+        // ATTACKING: Do not perform normal walking.
         if (currentState == MushkinState.Attacking)
         {
             movement.SetMovement(Vector2.zero);
             return;
         }
 
+        // RECOVERING: Wait until the timer finishes.
+        if (currentState == MushkinState.Recovering)
+        {
+            movement.SetMovement(Vector2.zero);
+
+            if (Time.time < recoveryTimer)
+                return;
+
+            currentState = MushkinState.Chasing;
+        }
+
+        // Check player distance.
         float playerDistance = Vector2.Distance(
             transform.position,
             player.transform.position
         );
 
-        Vector2 directionToPlayer =
-            (player.transform.position - transform.position).normalized;
-
-        // Player is too far away.
+        // Player is outside follow distance.
         if (playerDistance > followDistance)
         {
-            currentState = MushkinState.Idle;
             movement.SetMovement(Vector2.zero);
             return;
         }
 
-        // Player is within attack range.
+        Vector2 directionToPlayer =
+            (player.transform.position - transform.position).normalized;
+
+        // Player is within attack distance.
         if (playerDistance <= attackDistance)
         {
             StartAttack(directionToPlayer);
             return;
         }
 
-        // Approach the player.
-        currentState = MushkinState.Approaching;
-
+        // Otherwise, chase the player.
         movement.Move(directionToPlayer);
         movement.SetMovement(directionToPlayer);
     }
@@ -96,23 +94,19 @@ public class MushkinAI : EnemyAI
     {
         currentState = MushkinState.Attacking;
 
-        movement.SetMovement(Vector2.zero);
-
         attackDirection = direction;
         leapStarted = false;
+
+        movement.SetMovement(Vector2.zero);
 
         float facingDirection = direction.x >= 0f ? 1f : -1f;
 
         mushkinAnimator.PlayAttack(facingDirection);
-        Debug.Log("Attack direction: " + facingDirection);
     }
 
-    // Called by an Animation Event when the leap begins.
-
+    // Animation Event: Leap begins.
     public void BeginLeap()
     {
-        Debug.Log("Mushkin BeginLeap event fired!");
-
         if (currentState != MushkinState.Attacking || leapStarted)
             return;
 
@@ -125,17 +119,16 @@ public class MushkinAI : EnemyAI
         );
     }
 
-    // Called by an Animation Event when the attack finishes.
+    // Animation Event: Full attack animation finishes.
     public void FinishAttack()
     {
-        Debug.Log("Mushkin FinishAttack event fired!");
-
         if (currentState != MushkinState.Attacking)
             return;
 
+        movement.StopLeap();
+        movement.SetMovement(Vector2.zero);
+
         currentState = MushkinState.Recovering;
         recoveryTimer = Time.time + recoveryTime;
-
-        movement.SetMovement(Vector2.zero);
     }
 }
