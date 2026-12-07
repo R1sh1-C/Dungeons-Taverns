@@ -1,107 +1,29 @@
 
 using UnityEngine;
-using System.Collections;
 
-public class MushkinMovement : CharacterMovement
+public class MushkinAI : EnemyAI
 {
+    [SerializeField] float followDistance;
+    private MushkinMovement movement;
     private Enemy enemy;
-    private Collider2D bodyCollider;
-    private Coroutine leapCoroutine;
-
-    [Header("Leap Collision")]
-    [SerializeField] private LayerMask obstacleLayers;
-    [SerializeField] private float wallPadding = 0.05f;
-
-    private void Awake()
+    protected override void Awake()
     {
-        enemy = GetComponent<Enemy>();
-        bodyCollider = GetComponent<Collider2D>();
+        base.Awake();
+        movement = GetComponent<MushkinMovement>();
     }
-
-    // Normal walking.
-    public void Move(Vector2 direction)
+    private void Update()
     {
-        enemy.Rb.MovePosition(
-            enemy.Rb.position +
-            direction * enemy.MovementSpeed * Time.fixedDeltaTime
-        );
-    }
-
-    // Begin the committed leap.
-    public void StartLeap(Vector2 direction, float distance, float duration)
-    {
-        StopLeap();
-
-        leapCoroutine = StartCoroutine(
-            LeapRoutine(direction, distance, duration)
-        );
-    }
-
-    // Explicitly stop the leap.
-    public void StopLeap()
-    {
-        if (leapCoroutine != null)
+        float playerDistance = Vector2.Distance(transform.position, player.transform.position);
+        if (playerDistance <= followDistance)
         {
-            StopCoroutine(leapCoroutine);
-            leapCoroutine = null;
+            Vector2 directionToMove = (player.transform.position - transform.position).normalized;
+            movement.Move(directionToMove);
+            movement.SetMovement(directionToMove);
         }
-    }
-
-    private IEnumerator LeapRoutine(
-        Vector2 direction,
-        float distance,
-        float duration)
-    {
-        direction.Normalize();
-
-        float speed = distance / duration;
-        float remainingDistance = distance;
-
-        ContactFilter2D filter = new ContactFilter2D();
-        filter.SetLayerMask(obstacleLayers);
-        filter.useTriggers = false;
-
-        RaycastHit2D[] hits = new RaycastHit2D[5];
-
-        while (remainingDistance > 0f)
+        else
         {
-            yield return new WaitForFixedUpdate();
-
-            float step = Mathf.Min(
-                speed * Time.fixedDeltaTime,
-                remainingDistance
-            );
-
-            int hitCount = bodyCollider.Cast(
-                direction,
-                filter,
-                hits,
-                step + wallPadding
-            );
-
-            float allowedDistance = step;
-
-            for (int i = 0; i < hitCount; i++)
-            {
-                allowedDistance = Mathf.Min(
-                    allowedDistance,
-                    Mathf.Max(0f, hits[i].distance - wallPadding)
-                );
-            }
-
-            if (allowedDistance > 0f)
-            {
-                enemy.Rb.MovePosition(
-                    enemy.Rb.position + direction * allowedDistance
-                );
-            }
-
-            remainingDistance -= allowedDistance;
-
-            if (hitCount > 0)
-                break;
+            movement.SetMovement(Vector2.zero);
         }
 
-        leapCoroutine = null;
     }
 }
