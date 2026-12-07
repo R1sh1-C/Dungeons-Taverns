@@ -8,5 +8,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/main scene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Combat Rooms/Combat Room 1.unity
+    guid: 54169c99d0da90649aeabd27e39d384c
+  - enabled: 1
+    path: Assets/Scenes/Combat Rooms/Combat Room 2.unity
+    guid: 1440dd8f68560974fa3217757f25e86d
+  - enabled: 1
+    path: Assets/Scenes/Combat Rooms/Combat Room 3.unity
+    guid: 4a887bc171db10f4c90d88ac2200b5df
+  - enabled: 1
+    path: Assets/Scenes/Combat Rooms/Combat Room 4.unity
+    guid: f34d03e52da7e8042bff1f7b49e1bfa8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
