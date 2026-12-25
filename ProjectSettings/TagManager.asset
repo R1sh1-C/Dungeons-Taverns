@@ -42,6 +42,9 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: backround
+    uniqueID: 578067939
+    locked: 0
   - name: walls
     uniqueID: 3938436427
     locked: 0
